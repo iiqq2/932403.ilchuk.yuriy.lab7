@@ -18,6 +18,10 @@ function getItems(db, priority) {
   return rows.map(toItem);
 }
 
+function getItemById(db, id) {
+  return toItem(db.prepare('SELECT * FROM shopping_items WHERE id = ?').get(id));
+}
+
 function createItem(db, { item_name, priority, purchased = false }) {
   const row = db.prepare(`
     INSERT INTO shopping_items (item_name, priority, purchased)
@@ -48,4 +52,4 @@ function deleteItem(db, id) {
   return result.changes > 0;
 }
 
-module.exports = { priorities, getItems, createItem, togglePurchased, deleteItem };
+module.exports = { priorities, getItems, getItemById, createItem, togglePurchased, deleteItem };

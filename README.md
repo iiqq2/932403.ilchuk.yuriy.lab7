@@ -37,6 +37,7 @@ SQLite хранит логические значения как 0 и 1, API в�
 | --- | --- | --- |
 | GET | `/api/shopping` | Получить список покупок (200) |
 | GET | `/api/shopping?priority=HIGH` | Фильтрация по приоритету (200) |
+| GET | `/api/shopping/:id` | Получить одну покупку по ID (200) |
 | POST | `/api/shopping` | Создать покупку (201) |
 | PATCH | `/api/shopping/:id` | Переключить `purchased` и обновить `updated_at` (200) |
 | DELETE | `/api/shopping/:id` | Удалить покупку (204) |
@@ -45,6 +46,8 @@ SQLite хранит логические значения как 0 и 1, API в�
 
 ```bash
 curl 'http://localhost:3000/api/shopping?priority=HIGH'
+
+curl http://localhost:3000/api/shopping/1
 
 curl -X POST http://localhost:3000/api/shopping \
   -H 'Content-Type: application/json' \

@@ -2,6 +2,7 @@ const express = require('express');
 const {
   priorities,
   getItems,
+  getItemById,
   createItem,
   togglePurchased,
   deleteItem
@@ -45,6 +46,15 @@ function shoppingRouter(db) {
 
     req.itemId = id;
     next();
+  });
+
+  router.get('/:id', (req, res) => {
+    const item = getItemById(db, req.itemId);
+    if (!item) {
+      return res.status(404).json({ error: 'Покупка не найдена.' });
+    }
+
+    res.json(item);
   });
 
   router.patch('/:id', (req, res) => {
