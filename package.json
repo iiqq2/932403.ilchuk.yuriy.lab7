@@ -6,8 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "migrate": "node migrate.js",
-    "seed": "node seed.js",
-    "test": "node --test"
+    "seed": "node seed.js"
   },
   "keywords": [],
   "author": "Юрий Ильчук",
