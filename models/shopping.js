@@ -32,17 +32,26 @@ function createItem(db, { item_name, priority, purchased = false }) {
   return toItem(row);
 }
 
-function togglePurchased(db, id) {
+function updateItem(db, id, changes) {
+  const { item_name, priority, purchased } = changes ?? {};
   const row = db.prepare(`
     UPDATE shopping_items
-    SET purchased = NOT purchased,
+    SET item_name = COALESCE(?, item_name),
+        priority = COALESCE(?, priority),
+        purchased = CASE WHEN ? THEN NOT purchased ELSE COALESCE(?, purchased) END,
         updated_at = max(
           strftime('%Y-%m-%dT%H:%M:%fZ', 'now'),
           strftime('%Y-%m-%dT%H:%M:%fZ', updated_at, '+0.001 seconds')
         )
     WHERE id = ?
     RETURNING *
-  `).get(id);
+  `).get(
+    item_name ?? null,
+    priority ?? null,
+    changes === undefined ? 1 : 0,
+    purchased === undefined ? null : Number(purchased),
+    id
+  );
 
   return toItem(row);
 }
@@ -52,4 +61,4 @@ function deleteItem(db, id) {
   return result.changes > 0;
 }
 
-module.exports = { priorities, getItems, getItemById, createItem, togglePurchased, deleteItem };
+module.exports = { priorities, getItems, getItemById, createItem, updateItem, deleteItem };

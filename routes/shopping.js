@@ -4,7 +4,7 @@ const {
   getItems,
   getItemById,
   createItem,
-  togglePurchased,
+  updateItem,
   deleteItem
 } = require('../models/shopping');
 
@@ -58,7 +58,36 @@ function shoppingRouter(db) {
   });
 
   router.patch('/:id', (req, res) => {
-    const item = togglePurchased(db, req.itemId);
+    let changes;
+
+    if (req.body !== undefined) {
+      if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+        return res.status(400).json({ error: 'Тело запроса должно быть JSON-объектом.' });
+      }
+
+      const fields = Object.keys(req.body);
+      const allowedFields = ['item_name', 'priority', 'purchased'];
+      if (!fields.length || fields.some((field) => !allowedFields.includes(field))) {
+        return res.status(400).json({ error: 'Укажи item_name, priority или purchased.' });
+      }
+
+      const { item_name, priority, purchased } = req.body;
+      if (item_name !== undefined && (typeof item_name !== 'string' || !item_name.trim())) {
+        return res.status(400).json({ error: 'item_name должен быть непустой строкой.' });
+      }
+      if (priority !== undefined && !priorities.includes(priority)) {
+        return res.status(400).json({ error: 'priority должен быть LOW, MEDIUM или HIGH.' });
+      }
+      if (purchased !== undefined && typeof purchased !== 'boolean') {
+        return res.status(400).json({ error: 'purchased должен быть логическим значением.' });
+      }
+
+      changes = { item_name: item_name?.trim(), priority, purchased };
+    } else if (Number(req.get('content-length')) > 0 || req.get('transfer-encoding')) {
+      return res.status(400).json({ error: 'Тело запроса должно быть в формате JSON.' });
+    }
+
+    const item = updateItem(db, req.itemId, changes);
     if (!item) {
       return res.status(404).json({ error: 'Покупка не найдена.' });
     }
