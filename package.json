@@ -1,0 +1,23 @@
+{
+  "name": "932403.ilchuk.yuriy.lab7",
+  "version": "1.0.0",
+  "description": "Лабораторная работа №7, вариант 17 — список покупок",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "migrate": "node migrate.js",
+    "seed": "node seed.js",
+    "test": "node --test"
+  },
+  "keywords": [],
+  "author": "Юрий Ильчук",
+  "license": "ISC",
+  "type": "commonjs",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
